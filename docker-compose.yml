@@ -1,0 +1,48 @@
+version: "3.9"
+
+services:
+  mongo:
+    image: mongo:6.0
+    container_name: appr_mongo
+    restart: unless-stopped
+    environment:
+      - MONGO_INITDB_DATABASE=CleanArchitectureDb
+    ports:
+      - "7700:27017"
+    volumes:
+      - mongo_data:/data/db
+      - ./DB/init:/docker-entrypoint-initdb.d:ro
+
+  backend:
+    build:
+      context: ./Backend
+      dockerfile: Dockerfile
+    container_name: appr_backend
+    depends_on:
+      - mongo
+    environment:
+      - ASPNETCORE_URLS=http://+:5000
+      - MongoSettings__ConnectionString=mongodb://mongo:27017
+      - MongoSettings__Database=CleanArchitectureDb
+      - MongoSettings__PropertiesCollection=Properties
+      - UrlImage=http://localhost:7500
+    ports:
+      - "7500:5000"
+    volumes:
+      - ./uploads:/app/wwwroot/images
+
+  frontend:
+    build:
+      context: ./Frontend
+      dockerfile: Dockerfile
+      args:
+        - VITE_API_BASE_URL=http://localhost:7500/api
+        - VITE_API_IMAGE=http://localhost:7500
+    container_name: appr_frontend
+    depends_on:
+      - backend
+    ports:
+      - "7600:80"
+
+volumes:
+  mongo_data:

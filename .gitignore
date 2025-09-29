@@ -66,9 +66,21 @@ web_modules/
 .yarn-integrity
 
 # dotenv environment variable files
+# By default ignore env files, but we allow specific tracked configs needed for deployment
+# Keep ignoring generic env patterns
 .env
 .env.*
 !.env.example
+
+# Allow committing the main configuration env files required by the product
+!/.env
+!/Frontend/.env
+
+# Still ignore developer-local overrides
+.env.local
+.env.*.local
+Frontend/.env.local
+Frontend/.env.*.local
 
 # parcel-bundler cache (https://parceljs.org/)
 .cache
@@ -137,3 +149,19 @@ dist
 # Vite logs files
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
+
+# .NET build outputs and user settings
+**/[Bb]in/
+**/[Oo]bj/
+*.user
+*.suo
+*.csproj.user
+*.sln.DotSettings.user
+*.DotSettings.user
+
+# IDE metadata (optional)
+.vscode/
+.idea/
+
+# Local uploads (runtime images persisted via Docker bind mount)
+/uploads/
